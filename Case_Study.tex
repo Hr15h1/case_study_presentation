@@ -1,0 +1,439 @@
+%----------------------------------------------------------------------------------------
+%    PACKAGES AND THEMES
+%----------------------------------------------------------------------------------------
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\makeatletter
+\def\input@path{{theme/}}
+\makeatother
+\usetheme{CleanEasy}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+% \usepackage[brazil]{babel}
+\usepackage{fix-cm}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx} % Allows including images
+\usepackage{booktabs} % Allows the use of \toprule, \midrule and \bottomrule in tables
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes, arrows, calc, decorations.pathreplacing, arrows.meta, backgrounds, patterns, overlay-beamer-styles}
+\usepackage{etoolbox}
+\usepackage{animate}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularray}
+\usepackage{graphicx}
+
+\usepackage[backend=biber, style=authoryear]{biblatex} % BibLaTeX package
+\addbibresource{reference.bib}
+\AtBeginBibliography{\small} % BibLaTeX bibliography file
+%----------------------------------------------------------------------------------------
+%    LAYOUT CONFIGURATION
+%----------------------------------------------------------------------------------------
+\input{configs/configs}
+%----------------------------------------------------------------------------------------
+%    TITLE PAGE
+%----------------------------------------------------------------------------------------
+\input{configs/title_page}
+%----------------------------------------------------------------------------------------
+
+\begin{document}
+
+\begin{frame}[plain]
+	\titlepage
+\end{frame}
+
+\begin{frame}[plain]{Contents}
+	\tableofcontents
+\end{frame}
+
+\section{Introduction}
+\begin{frame}{Introduction}
+	Pruning is the process of removing redundant or less important neurons or connections from a neural network to reduce its size and computational requirements while maintaining its performance. 
+\end{frame}
+
+\begin{frame}{Why Pruning?}
+	\begin{itemize}
+		\item \textbf{Reduced Model Size:} Pruning decreases the number of parameters in a model, making it more efficient for deployment on devices with limited resources.
+		\item \textbf{Faster Inference:} A smaller model size leads to faster inference times, which is crucial for real-time applications.
+		\item \textbf{Lower Power Consumption:} Pruned models consume less power, making them suitable for mobile and embedded devices.
+		\item \textbf{Improved Generalization:} By removing unnecessary parameters, pruning can help reduce overfitting and improve the model's ability to generalize to unseen data.
+	\end{itemize}
+\end{frame}
+
+\section{Problem Statement}
+\begin{frame}{Problem Statement}
+	To create an efficient pruning algorithm that reduces the size of deep neural networks while preserving their accuracy and performance on various tasks. 
+\end{frame}
+
+\section{Literature Review}
+\begin{frame}{Literature Review}
+	\begin{itemize}
+		\item \textbf{\citeauthor{11092769} \citeyear{11092769}} - Automatic Joint Structured Pruning and Quantization for Efficient Neural Network Training and Compression.
+		\item \textbf{\citeauthor{DENG2026108136} \citeyear{DENG2026108136}} - WideTopo: Improving foresight neural network pruning through training dynamics preservation and wide topologies exploration.
+		\item \textbf{\citeauthor{BINGHAM2025101242} \citeyear{BINGHAM2025101242}} - Fine-Pruning: A biologically inspired algorithm for personalization of machine learning models
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Literature Review (Contd.)}
+	Title: \citetitle{DENG2026108136}\\
+	\vspace{1.5em}
+	\citeauthor{DENG2026108136} proposed the pruning algorithm WideTopo, a foresight pruning technique that finds a small, high-performing sub-network within a larger network before training begins, using a binary mask.
+\end{frame}
+
+\begin{frame}{Literature Review (Contd.)}
+	\small \begin{enumerate}
+		\setlength{\itemsep}{1.4em}
+		\item For an input batch of data, WideTopo calculates a combined saliency score for deciding which parameters are important, to preserve the model's training dynamics.
+		\item This combined saliency score is a weighted sum of the Neural Tangent Kernel (NTK) (measure of how much a parameter impacts the model's generalization) and the Implicit Target Alignment (ITA) (measure of how much a parameter affects the model's directional inductive bias).
+		\item The method also prevents the pruned model from being too narrow by exploring wider topologies during pruning, by multiplying a decay factor with the saliency score.
+		\item The model is not pruned once instead it is pruned and regrown for a set number of iterations, followed by a final pruning step to reach the target density.
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}{Literature Review (Contd.)}
+	Title: \citetitle{11092769}\\
+	\vspace{1.5em}
+	\citeauthor{11092769} has introduced GETA, a Generic, Efficient Training framework that Automates joint structured pruning and mixed precision quantization. An architecture agnostic algorithm that can be applied to convolutional neural networks, transformers, vision transformers, and small language models.
+
+\end{frame}
+
+\begin{frame}{Literature Review (Contd.)}
+	\small \begin{enumerate}
+
+		\setlength{\itemsep}{1.4em}
+		\item Initially, the algorithm sets three learnable parameters \(q_m, t, \text{ and } d\), which is used for calculating the optimal quantization bit-width for each layer.
+		\item To enable structured pruning, the paper proposes the QADG or Quantization-Aware Dependency Graph to handle complex branches added by quantization operations.
+		\item The algorithm then employs a 4-stage QASSO or Quantization-Aware Structured Sparse Optimizer for pruning and quantization.
+		\item The four stages include warm-up, finding feasible bit width using Partial Projected Stochastic Gradient, joint pruning and quantization and finally training the pruned and quantized model till convergence.
+	\end{enumerate}
+		
+\end{frame}
+
+\begin{frame}{Literature Review (Contd.)}
+	Title: \citetitle{BINGHAM2025101242}
+
+	This paper aims to develop a pruning algorithm inspired by biological neural networks, called Fine-Pruning, which personalizes machine learning models for individual users while maintaining overall performance.
+\end{frame}
+
+\begin{frame}{Literature Review (Contd.)}
+
+	\small \begin{enumerate}
+		\setlength{\itemsep}{1.4em}
+		\item The algorithm starts with a large pre-trained base model.
+		\item A small amount of user-specific data called target data is collected.
+		\item The algorithm then feeds the data one sample at a time using only forward passes, without backpropagation or gradient calculation.
+		\item The activation maps of each layer are recorded, and the contribution of each individual weight is calculated by summing its activation values across all input samples. 
+		\item Weights that contribute the least to the output are pruned by setting them to zero.
+	\end{enumerate}
+
+\end{frame}
+
+\begin{frame}{Comparison of Pruning Algorithms}
+	
+	\begin{table}
+		\centering
+		\small \begin{tabular}{ >{\centering\arraybackslash}m{1.5cm} c c c c >{\centering\arraybackslash}m{2cm} }
+			\toprule
+			\textbf{Algorithm} & \textbf{Models used} & \textbf{Datasets used} & \textbf{Sparsity} & \textbf{Accuracy} & \textbf{Limitations}\\
+			\midrule
+			\multirow{4}{*}{WideTopo} & VGG16 & \multirow{2}{*}{CIFAR100} & 50\% & 73.17\% & \multirow{4}{2cm}{\footnotesize High Computational Cost and Unstructured Pruning} \\
+			                          & Modified Resnet50 &               & 50\% & 78.38\% &  \\
+									  \cmidrule{2-5}
+									  & Resnet50 & \multirow{2}{*}{Tiny-ImageNet} & 50\% & 58.13\% &  \\
+									  & ViT-S/8 & & 50\% & 80.03\% & \\
+									  \cmidrule{1-6}
+			\multirow{4}{*}{GETA} & \multirow{2}{*}{Resnet50} & \multirow{2}{*}{ImageNet} & \multirow{2}{*}{40\%} & \multirow{2}{*}{75.10\%} & \multirow{4}{2cm}{\footnotesize High Computational Size and Specialized Hardware Limitation}\vspace{1em}\\
+								  & & & & & \\
+									\cmidrule{2-5}	
+								  & \multirow{2}{*}{BERT} & \multirow{2}{*}{SQuAD} & \multirow{2}{*}{10\%} & \multirow{2}{*}{78.26 EM} & \\
+								  & & & & & \\
+								  
+			\bottomrule
+		\end{tabular}
+	\end{table}
+\end{frame}
+
+\begin{frame}{Comparison of Pruning Algorithms}
+	
+	\begin{table}
+
+		\centering
+		\small \begin{tabular}{ >{\centering\arraybackslash}m{1.5cm} c c c c >{\centering\arraybackslash}m{2cm} }
+			\toprule
+			\textbf{Algorithm} & \textbf{Models used} & \textbf{Datasets used} & \textbf{Sparsity} & \textbf{Accuracy} & \textbf{Limitations}\\
+			\midrule
+			\multirow{2}{*}{Fine-Pruning} & Resnet50 & ImageNet & 70\% & 90\% & \multirow{2}{2cm}{Cannot train models from scratch, less effective on large datasets, Risk of overshooting}\vspace{7.3em}\\
+			                          & VGG19 & CK+ & 50\% & 100\% & \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+\end{frame}
+
+
+
+\section{Methodology}
+\begin{frame}{SNOWS - Stochastic Newton Optimal Weight Surgeon}
+	Title: \citetitle{lucas2025preserving}\\
+	Authors: Ryan Lucas and Rahul Mazumder\\
+	Conference: \emph{\citefield{lucas2025preserving}{booktitle}}\\
+	Year: \citeyear{lucas2025preserving}
+\end{frame}
+
+\begin{frame}{SNOWS - Stochastic Newton Optimal Weight Surgeon}
+
+	The SNOWS algorithm is a one-shot, post-training pruning framework that accurately adjusts the values of a network's remaining weights (after a sparse mask is already applied) to recover performance without requiring expensive retraining. It accomplishes this by optimizing a new, more global reconstruction objective, while also considering the non-linear activations and other connections present deep within neural networks. This complex non-linear problem is then solved using a specialized Hessian-Free second order optimization method.
+	
+\end{frame}
+
+\begin{frame}{Improved Layer Wise Model}
+
+	The authors have formulated a layer wise objective function that considers the non-linear activations and other connections that follow the layer being pruned.
+
+	$$\min_{\widehat{W}^l \in \mathcal{W}} \mathcal{L}(\widehat{W}^l) := \sum_{k=0}^{K} \left\lvert\left\lvert Y^{l+k} - f^{l:l+k}(X^l, \widehat{W}^l)\right\rvert\right\rvert_2^2$$
+
+
+\end{frame}
+
+\begin{frame}{Cheap layer-wise gradients without computing the full computational graph}
+	The gradient of the loss function with respect to the pruned weights \(\widehat{W}^l\) can be expressed as:
+	$$\nabla \mathcal{L}(\widehat{W}^l) = \sum_{k=0}^{K} \left[ -2(Y^(l+k) - f^{l:l+k}(X^l, \widehat{W}^l))\frac{\partial f^{l:l+k}(X^l,\widehat{W}^l)}{\partial \widehat{W}^l} \right]$$
+\end{frame}
+
+\begin{frame}{Improved Layer Wise Model}
+
+
+	The algorithm initially assumes a sparse mask is already applied, using existing methods like magnitude pruning, optimal brain compression, etc. 
+
+	The problem is then decoupled into a bi-level optimization problem,
+	$$\min_{Z \in \mathcal{Z}} \min_{\widehat{W}_Z^l \in \mathbb{R}^{d_{l-1} \times d_l}} \mathcal{L}(\widehat{W}_Z^l) = \sum_{k=0}^{K} ||Y^{l+k} - f^{l:l+k}(X^l, \widehat{W}_Z^l \odot Z)||_2^2$$
+
+
+	
+\end{frame}
+
+
+\begin{frame}{Second Order Approximation}
+
+
+	To solve the continuous problem, the method uses a second-order Taylor expansion of the new objective function around the current weights $\widehat{W}_Z^l$.
+
+	$$\mathcal{L}(\widehat{W}_Z^l + \delta_Z) \approx \mathcal{L}(\widehat{W}_Z^l) + \nabla\mathcal{L}(\widehat{W}_Z^l)^T \delta_Z + \frac{1}{2}\delta_Z^T H_Z \delta_Z$$
+
+	
+\end{frame}
+\begin{frame}{Second Order Approximation}
+
+
+	Minimizing the taylor expansion with respect to $\delta_Z$ gives
+
+	$$min_{\delta Z} \left\{{\delta^{T}_Z} \nabla L(\widehat{W}^{l}_Z) + \frac{1}{2} \delta^{T}_Z H_Z \delta_Z \right\}$$
+
+	Setting the above gradient to zero gives us
+	$$\nabla \mathcal{L}(\widehat{W}^{l}_Z) + H_Z \cdot \delta_Z = 0$$
+	$$H_Z \cdot \delta_Z = -\nabla\mathcal{L}(\widehat{W}_Z^l)$$
+	
+\end{frame}
+\begin{frame}{Newton Update}
+
+	From the equation obtained we can calculate the Newton update $\delta_Z$ as follows:
+	$$\delta_Z = -H_Z^{-1} \nabla\mathcal{L}(\widehat{W}_Z^l)$$
+
+	Calculating the inverse of the Hessian matrix $H_Z$ is computationally expensive and infeasible for large neural networks. To address this, SNOWS uses a Hessian-Free method to solve the equation without explicitly computing or storing the Hessian matrix.
+	
+\end{frame}
+\begin{frame}{Conjugate Gradient Method}
+
+	We add a small dampening term $\lambda I$ to the Hessian matrix to ensure it is positive definite.
+	$$(H_Z + \lambda I) \delta_Z = -\nabla\mathcal{L}(\widehat{W}_Z^l)$$
+
+	Consider the equation above as a linear system of equations $A x = b$, where $A = H_Z + \lambda I$, $x = \delta_Z$, and $b = -\nabla\mathcal{L}(\widehat{W}_Z^l)$. 
+\end{frame}
+\begin{frame}{Conjugate Gradient Method}
+
+	Initialize $\delta_Z$ to zero and compute the initial residual $r_0 = b - A \delta_Z$ and the initial search direction $p_0 = r_0$. Then, for each iteration $k$, we perform the following steps:
+	\begin{enumerate}
+		\item Compute \(\alpha_0 = \frac{r^{T}_0 \cdot r_0}{p^{T}_0 \cdot Ap_0}\)
+		\item Update \(\delta_Z = \delta_Z + \alpha_0 p_0\)
+		\item Update residual \(r_1 = r_0 - \alpha_0 Ap_0\)
+		\item Repeat the above steps for a fixed number of iterations.
+	\end{enumerate}
+
+\end{frame}
+\begin{frame}
+	The update $\delta_Z$ is then used to adjust the remaining weights after pruning, which helps in recovering the performance of the pruned model without requiring 
+\end{frame}
+
+
+\section{Datasets Used}
+\begin{frame}{Datasets Used}
+	\begin{itemize}
+		\item CIFAR-10 - This dataset consists of 60,000 32x32 color images in 10 different classes, with 6,000 images per class. There are 50,000 training images and 10,000 test images.
+		\item CIFAR-100 - Similar to CIFAR-10, but with 100 classes containing 600 images each. There are 500 training images and 100 testing images per class.
+		\item ImageNet-1K Mini - This is a mini version of the original ImageNet-1K dataset(ILSVRC 2012). It contains 1000 classes with a total of 40668 images.
+	\end{itemize}
+
+\end{frame}
+
+\section{Results and Discussion}
+
+\begin{frame}{Results and Discussion}
+\begin{table}
+\centering
+\caption{Accuracy of models on N:M Pruning}
+\begin{tabular}{lcccccc} 
+\toprule
+\multirow{3}{*}{K} & \multicolumn{2}{c}{ResNet20} & \multicolumn{2}{c}{Resnet50} & \multicolumn{2}{c}{Resnet50}   \\
+                   & \multicolumn{2}{c}{CIFAR-10} & \multicolumn{2}{c}{CIFAR-10} & \multicolumn{2}{c}{CIFAR-100}  \\ 
+\cmidrule{2-7}
+                   & 1:4     & 2:4                & 1:4    & 2:4                 & 1:4     & 2:4                  \\ 
+\hline
+Base Accuracy      & \multicolumn{2}{c}{92.59\%}  & \multicolumn{2}{c}{94.64\%}  & \multicolumn{2}{c}{77.42\%}    \\ 
+\midrule
+k = 10             & 79.98\% & 90.6\%                    & 94.33\%& 94.5\%                       & 72.83\% & 77.14\%\\
+k = 20             & 81.39\% & 90.56\%                   & 94.32\%& \textbf{94.53\%}             & 74.31\% & 77.07\%\\
+k = 40             & \textbf{84.55\%} & \textbf{91.7\%}  & \textbf{94.4\%} & 94.49\%             & \textbf{74.61\%} & \textbf{77.2\%}               \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+
+\begin{frame}{Results and Discussion}
+\begin{table}
+\centering
+\caption{Accuracy of models on Unstructured Pruning}
+\begin{tabular}{lc} 
+\toprule
+K = 40   & ResNet20 on CIFAR-10        \\ 
+\midrule
+Sparsity & Base Accuracy = 92.59\% \\
+\midrule
+0.5      & \textbf{92.63\%}                                  \\
+0.6      & 91.54\%                                           \\
+0.7      & 88.65\%                                           \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+
+\begin{frame}{Results and Discussion}
+\begin{table}
+\centering
+\caption{Accuracy of models on Unstructured Pruning}
+\begin{tabular}{lcc} 
+\toprule
+         & ResNet50 on CIFAR-10 & \multicolumn{1}{l}{ResNet50 on CIFAR-100}\\ 
+\midrule
+Sparsity & Base Accuracy = 94.64\% & \multicolumn{1}{l}{Base Accuracy = 77.41\%}\\
+\midrule
+0.5      & 94.36\% & \textbf{76.55\%}                                    \\
+0.6      & \textbf{94.5\%} & 76.19\%                                    \\
+0.7      & 94.46\% & 75.03\%                                    \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+
+\begin{frame}{Results and Discussion}
+\begin{table}
+\centering
+\caption{Accuracy of model Unstructured Pruning}
+\begin{tabular}{lc} 
+\toprule
+        & \begin{tabular}[c]{@{}c@{}}ResNet50 on ImageNet\\(K=2)\end{tabular}  \\ 
+\midrule
+Sparsity & Base Accuracy = 75.68\%      \\          
+\midrule                              
+0.5      & \textbf{73.28\%}                                                              \\
+0.6      & 67.55\%                                                              \\
+0.7      & 58.22\%                                                              \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+
+\begin{frame}{Results and Discussion}
+\begin{table}
+\centering
+\caption{1:4 Pruning - Pruning Time}
+\begin{tabular}{lccc} 
+\toprule
+   & ResNet20 on CIFAR-10 & ResNet50 on CIFAR-10 & \multicolumn{1}{l}{ResNet50 on CIFAR-100}  \\ 
+\cmidrule{2-4}
+K  & Time                 & Time                 & Time                                       \\ 
+\midrule
+10 & 6.3            & 14.1           & 17.9                                 \\
+20 & 11.5           & 16.3           & 28.3                                 \\
+40 & 24.2           & 16.9           & 35                                   \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+\begin{frame}{Results and Discussion}
+\begin{table}
+\centering
+\caption{2:4 Pruning - Pruning Time}
+\begin{tabular}{lccc} 
+\toprule
+   & ResNet20 on CIFAR-10 & ResNet50 on CIFAR-10 & \multicolumn{1}{l}{ResNet50 on CIFAR-100}  \\ 
+\cmidrule{2-4}
+K  & Time                 & Time                 & Time                                       \\ 
+\midrule
+10 & 6.8            & 12.9           & 20.8                                 \\
+20 & 14.5           & 15.6            & 37.3                                    \\
+40 & 13.4           & 18.7           & 44.9                                \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+
+\begin{frame}{Results and Discussion}
+
+\begin{table}
+\centering
+\caption{Unstructured Pruning with K = 40 - Pruning Time}
+\begin{tabular}{lccc} 
+\toprule
+   & ResNet20 on CIFAR-10 & ResNet50 on CIFAR-10 & \multicolumn{1}{l}{ResNet50 on CIFAR-100}  \\ 
+\cmidrule{2-4}
+Sparsity  & Time                 & Time                 & Time                                       \\ 
+\midrule
+0.5 & 6              & 15.3              & 33                                    \\
+0.6 & 7              & 10.8               & 22.2                                    \\
+
+0.7 & 8              & 8.8              & 16.6                                    \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+
+\section{Conclusion}
+\begin{frame}{Conclusion}
+	\begin{itemize}
+		\item Pruning is a crucial technique for optimizing deep neural networks, enabling reduced model size, faster inference, and improved generalization.
+		\item Various pruning algorithms, such as WideTopo, GETA, and Fine-Pruning, offer different approaches to achieve these goals, each with its own strengths and limitations.
+		\item The SNOWS algorithm presents a novel approach to pruning by utilizing a Hessian-Free second-order optimization method to adjust remaining weights after pruning, effectively recovering performance without retraining.
+	\end{itemize}
+\end{frame}
+
+
+
+% Sample bibliography (not shown in presentation, just for reference)
+\begin{frame}[allowframebreaks, noframenumbering]{References}
+	\printbibliography
+\end{frame}
+
+\begin{frame}
+	\centering \Huge Thank You
+\end{frame}
+
+% \begin{frame}{References}
+%   \bibliography{reference.bib}
+%   \bibliographystyle{apalike}
+% \end{frame}
+
+\end{document}
